@@ -3,7 +3,7 @@
 export const dynamic = "force-dynamic";
 
 import { useEffect, useState } from "react";
-import { collection, query, where, getDocs, orderBy } from "firebase/firestore";
+import { collection, query, where, getDocs } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { useAuth } from "@/app/_context/AuthContext";
 import { ExamResult } from "@/lib/types";
@@ -15,10 +15,11 @@ export default function StudentResultsPage() {
 
   useEffect(() => {
     if (!profile) return;
-    getDocs(
-      query(collection(db, "results"), where("studentId", "==", profile.uid), orderBy("submittedAt", "desc"))
-    ).then((snap) => {
-      setResults(snap.docs.map((d) => ({ id: d.id, ...d.data() }) as ExamResult));
+    getDocs(query(collection(db, "results"), where("studentId", "==", profile.uid))).then((snap) => {
+      const sorted = snap.docs
+        .map((d) => ({ id: d.id, ...d.data() }) as ExamResult)
+        .sort((a, b) => b.submittedAt - a.submittedAt);
+      setResults(sorted);
       setLoading(false);
     });
   }, [profile]);
@@ -83,7 +84,7 @@ export default function StudentResultsPage() {
                   </div>
                   <span className={`text-xs font-semibold px-2.5 py-1 rounded-full ${color}`}>{label}</span>
                 </div>
-                <div className="flex items-center gap-4">
+                <div className="flex items-center gap-4 mb-4">
                   <div className="flex-1 bg-gray-100 rounded-full h-2">
                     <div
                       className="bg-indigo-500 h-2 rounded-full transition-all"
@@ -94,6 +95,29 @@ export default function StudentResultsPage() {
                     {r.score}/{r.totalQuestions} ({pct}%)
                   </span>
                 </div>
+
+                {avg !== null && (
+                  <div className="border-t border-gray-50 pt-3 flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <div className="w-2 h-2 rounded-full bg-gray-300" />
+                      <span className="text-xs text-gray-400">Genel ortalamanız</span>
+                      <span className="text-xs font-semibold text-gray-600">{avg}%</span>
+                    </div>
+                    {pct > avg ? (
+                      <span className="text-xs font-semibold text-green-600 bg-green-50 px-2 py-0.5 rounded-full">
+                        Ortalamanın {pct - avg}% üstünde
+                      </span>
+                    ) : pct < avg ? (
+                      <span className="text-xs font-semibold text-red-500 bg-red-50 px-2 py-0.5 rounded-full">
+                        Ortalamanın {avg - pct}% altında
+                      </span>
+                    ) : (
+                      <span className="text-xs font-semibold text-gray-500 bg-gray-100 px-2 py-0.5 rounded-full">
+                        Ortalamadasınız
+                      </span>
+                    )}
+                  </div>
+                )}
               </div>
             );
           })}

@@ -22,7 +22,6 @@ export default function LoginPage() {
       const cred = await signInWithEmailAndPassword(auth, email, password);
       const snap = await getDoc(doc(db, "users", cred.user.uid));
       const role = snap.data()?.role;
-      document.cookie = `firebase-token=${await cred.user.getIdToken()}; path=/`;
       router.push(role === "teacher" ? "/teacher" : "/student");
     } catch {
       setError("E-posta veya şifre hatalı.");

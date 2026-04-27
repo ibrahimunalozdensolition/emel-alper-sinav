@@ -19,10 +19,13 @@ export interface Exam {
   id: string;
   title: string;
   teacherId: string;
+  teacherName: string;
   studentIds: string[];
   questions: Question[];
   createdAt: number;
   durationMinutes: number;
+  scheduledAt?: number;
+  description?: string;
 }
 
 export interface Answer {

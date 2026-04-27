@@ -42,3 +42,7 @@ firestore-debug.log
 
 # excel (hassas bilgi)
 hesaplar.xlsx
+
+# tez dosyaları
+tez_yazimi/
+tez_deneme.docx

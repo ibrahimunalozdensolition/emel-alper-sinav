@@ -1,6 +1,6 @@
 import { initializeApp, getApps, type FirebaseApp } from "firebase/app";
 import { getAuth, type Auth } from "firebase/auth";
-import { getFirestore, type Firestore } from "firebase/firestore";
+import { initializeFirestore, getFirestore, type Firestore } from "firebase/firestore";
 import { getStorage, type FirebaseStorage } from "firebase/storage";
 
 const firebaseConfig = {
@@ -14,7 +14,11 @@ const firebaseConfig = {
 
 function getApp(): FirebaseApp {
   if (getApps().length) return getApps()[0];
-  return initializeApp(firebaseConfig);
+  const app = initializeApp(firebaseConfig);
+  if (typeof window !== "undefined") {
+    initializeFirestore(app, { experimentalForceLongPolling: true });
+  }
+  return app;
 }
 
 export function getFirebaseAuth(): Auth {

@@ -29,7 +29,6 @@ export default function RegisterPage() {
         name,
         role,
       });
-      document.cookie = `firebase-token=${await cred.user.getIdToken()}; path=/`;
       router.push(role === "teacher" ? "/teacher" : "/student");
     } catch {
       setError("Kayıt başarısız. Bu e-posta zaten kullanılıyor olabilir.");
